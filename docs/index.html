@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A1Z26 Trainer</title>
+    <meta
+      name="description"
+      content="Minimal no-build template using Tailwind CDN and separate JS."
+    />
+    <!-- Tailwind via CDN (no build step) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      // Optional: tweak Tailwind at runtime if needed
+      // tailwind.config = { theme: { extend: {} } };
+    </script>
+    <style>
+      /* Hide number input spinners */
+      input[type="number"]::-webkit-outer-spin-button,
+      input[type="number"]::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+      input[type="number"] {
+        -moz-appearance: textfield;
+        appearance: textfield;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-slate-50 text-slate-800">
+    <header class="border-b bg-white/80 backdrop-blur sticky top-0">
+      <div
+        class="max-w-screen-md mx-auto px-4 py-3 flex items-center justify-between"
+      >
+        <h1 class="text-lg font-semibold">A1Z26 Trainer</h1>
+        <nav class="flex items-center gap-2">
+          <button
+            id="tab-table"
+            class="px-3 py-1.5 text-sm rounded-md border bg-white hover:bg-slate-50 aria-selected:bg-blue-600 aria-selected:text-white"
+            aria-selected="true"
+          >
+            Table
+          </button>
+          <button
+            id="tab-quiz"
+            class="px-3 py-1.5 text-sm rounded-md border bg-white hover:bg-slate-50 aria-selected:bg-blue-600 aria-selected:text-white"
+            aria-selected="false"
+          >
+            Practice
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="max-w-screen-md mx-auto px-4 py-8 space-y-10">
+      <!-- Table View -->
+      <section id="view-table" aria-labelledby="tab-table" class="space-y-4">
+        <div id="table-grid" class="grid grid-cols-7 gap-2 md:gap-3"></div>
+      </section>
+
+      <!-- Practice -->
+      <section
+        id="view-quiz"
+        aria-labelledby="tab-quiz"
+        class="space-y-6 hidden"
+      >
+        <!-- Settings -->
+        <div
+          id="quiz-setup"
+          class="rounded-xl border bg-white p-5 shadow-sm space-y-4"
+        >
+          <h2 class="font-medium">Settings</h2>
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="text-sm text-slate-600">Range</label>
+              <button
+                id="q-range-az"
+                data-active="true"
+                class="px-3 py-1.5 text-sm rounded-md border bg-blue-600 text-white hover:bg-blue-700 data-[active=false]:bg-white data-[active=false]:text-slate-700"
+              >
+                A–Z
+              </button>
+              <div id="questionCountWrap" class="flex items-center gap-2">
+                <label for="questionCount" class="text-sm text-slate-600"
+                  >Number of questions (1–26)</label
+                >
+                <input
+                  id="questionCount"
+                  type="number"
+                  min="1"
+                  max="26"
+                  value="10"
+                  class="w-20 rounded-md border px-2 py-1 disabled:bg-slate-100"
+                />
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="text-xs text-slate-500">
+                Narrow the range for practice
+              </div>
+              <div
+                id="quiz-range"
+                class="inline-flex rounded-lg border bg-white p-1"
+              >
+                <button
+                  class="q-range px-3 py-1.5 text-sm rounded-md data-[active=true]:bg-blue-600 data-[active=true]:text-white"
+                  data-range="AG"
+                >
+                  A–G
+                </button>
+                <button
+                  class="q-range px-3 py-1.5 text-sm rounded-md data-[active=true]:bg-blue-600 data-[active=true]:text-white"
+                  data-range="HN"
+                >
+                  H–N
+                </button>
+                <button
+                  class="q-range px-3 py-1.5 text-sm rounded-md data-[active=true]:bg-blue-600 data-[active=true]:text-white"
+                  data-range="OU"
+                >
+                  O–U
+                </button>
+                <button
+                  class="q-range px-3 py-1.5 text-sm rounded-md data-[active=true]:bg-blue-600 data-[active=true]:text-white"
+                  data-range="VZ"
+                >
+                  V–Z
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <hr class="my-2 border-slate-200" />
+
+          <div class="flex flex-wrap items-center gap-4">
+            <fieldset class="flex items-center gap-3">
+              <legend class="text-sm text-slate-600 mr-1">Direction</legend>
+              <label class="inline-flex items-center gap-1 text-sm">
+                <input
+                  id="dir-n2a"
+                  type="radio"
+                  name="dir"
+                  value="N2A"
+                  checked
+                />
+                <span>Number → Letter</span>
+              </label>
+              <label class="inline-flex items-center gap-1 text-sm">
+                <input id="dir-a2n" type="radio" name="dir" value="A2N" />
+                <span>Letter → Number</span>
+              </label>
+            </fieldset>
+          </div>
+
+          <div>
+            <button
+              id="start"
+              class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 active:bg-blue-800"
+            >
+              Start
+            </button>
+          </div>
+        </div>
+
+        <!-- Quiz Running -->
+        <div
+          id="quiz-running"
+          class="rounded-xl border bg-white p-6 shadow-sm space-y-4 hidden"
+        >
+          <div class="flex items-center justify-between">
+            <div id="progressText" class="text-sm text-slate-600">0/0</div>
+            <div class="w-40 h-2 rounded bg-slate-200 overflow-hidden">
+              <div id="progressBar" class="h-2 bg-blue-600 w-0"></div>
+            </div>
+          </div>
+
+          <div class="text-center">
+            <div class="text-5xl font-bold tracking-wide" id="prompt">–</div>
+          </div>
+
+          <form id="answerForm" class="flex items-center justify-center gap-3">
+            <label class="sr-only" for="answerInput">Answer</label>
+            <input
+              id="answerInput"
+              type="text"
+              inputmode="text"
+              maxlength="2"
+              class="w-28 text-center rounded-md border px-3 py-2 text-lg tracking-widest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              autocomplete="off"
+            />
+            <button
+              id="submit"
+              type="submit"
+              class="rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+            >
+              Submit
+            </button>
+          </form>
+
+          <div
+            id="feedback"
+            class="min-h-[1.5rem] text-center text-sm"
+            aria-live="polite"
+          ></div>
+        </div>
+
+        <!-- Results -->
+        <div
+          id="quiz-result"
+          class="rounded-xl border bg-white p-6 shadow-sm space-y-4 hidden"
+        >
+          <h3 class="font-medium">Results</h3>
+          <div class="flex flex-wrap items-center gap-4 text-sm">
+            <div id="result-score" class="font-semibold">0/0</div>
+            <div id="result-time" class="text-slate-600">0.0s</div>
+          </div>
+          <div class="overflow-x-auto">
+            <table id="result-table" class="min-w-max text-sm border-collapse">
+              <!-- populated by JS -->
+            </table>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              id="retry"
+              class="rounded-lg border px-4 py-2 bg-white hover:bg-slate-50"
+            >
+              Retry
+            </button>
+            <button
+              id="backToSetup"
+              class="rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+            >
+              Back to Settings
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script defer src="./app.js"></script>
+  </body>
+</html>
